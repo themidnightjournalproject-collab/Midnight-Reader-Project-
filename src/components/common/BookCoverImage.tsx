@@ -32,6 +32,27 @@ export const KNOWN_LOCAL_COVERS: Record<string, string> = {
   'listen for the lie': '/covers/listen-for-the-lie.jpg',
   'listen to the lie': '/covers/listen-for-the-lie.jpg',
 
+  // The Naturals Series (Jennifer Lynn Barnes)
+  'the naturals': '/covers/the-naturals.jpg',
+  'naturals': '/covers/the-naturals.jpg',
+  'killer instinct': '/covers/killer-instinct.jpg',
+  'all in': '/covers/all-in.jpg',
+  'bad blood': '/covers/bad-blood.jpg',
+  'twelve': '/covers/twelve.jpg',
+  'twelve a naturals novella': '/covers/twelve.jpg',
+  'dangerous impulses': '/covers/dangerous-impulses.jpg',
+
+  // Additional Freida McFadden Thrillers
+  "the housemaid's wedding": '/covers/the-housemaids-wedding.jpg',
+  'the housemaids wedding': '/covers/the-housemaids-wedding.jpg',
+  "housemaid's wedding": '/covers/the-housemaids-wedding.jpg',
+  'never lie': '/covers/never-lie.jpg',
+  'the inmate': '/covers/the-inmate.jpg',
+  'the locked door': '/covers/the-locked-door.jpg',
+  'ward d': '/covers/ward-d.jpg',
+  'the teacher': '/covers/the-teacher.jpg',
+  'the boyfriend': '/covers/the-boyfriend.jpg',
+
   // Non-fiction / Library & Milestone Covers
   '13 reasons why': '/covers/13-reasons-why.jpg',
   'thirteen reasons why': '/covers/13-reasons-why.jpg',
@@ -40,6 +61,7 @@ export const KNOWN_LOCAL_COVERS: Record<string, string> = {
   'project hail mary': '/covers/project-hail-mary.jpg',
   'gray after dark': '/covers/gray-after-dark.jpg',
   'grey after dark': '/covers/gray-after-dark.jpg',
+  'stone blind': '/covers/stone-blind.jpg',
 };
 
 /**

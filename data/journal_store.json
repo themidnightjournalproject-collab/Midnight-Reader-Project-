@@ -296,9 +296,7 @@
           "opportunity": "HIGH",
           "alibi": "Unverified online IP location",
           "suspicionLevel": 5,
-          "clues": [
-            "Sent threatening late-night messages quoting Emma's house details"
-          ],
+          "clues": ["Sent threatening late-night messages quoting Emma's house details"],
           "isActualCulprit": false,
           "revealNotes": ""
         },
@@ -310,9 +308,7 @@
           "opportunity": "HIGH",
           "alibi": "Claims to be repairing storm shutters",
           "suspicionLevel": 3,
-          "clues": [
-            "Seen driving past the driveway after midnight"
-          ],
+          "clues": ["Seen driving past the driveway after midnight"],
           "isActualCulprit": false,
           "revealNotes": ""
         }
@@ -380,9 +376,7 @@
           "opportunity": "MAXIMUM",
           "alibi": "Claims his wife is bedridden with severe illness",
           "suspicionLevel": 4,
-          "clues": [
-            "Forbids anyone from approaching the guest bedroom hallway"
-          ],
+          "clues": ["Forbids anyone from approaching the guest bedroom hallway"],
           "isActualCulprit": false,
           "revealNotes": ""
         }
