@@ -53,6 +53,19 @@ export const KNOWN_LOCAL_COVERS: Record<string, string> = {
   'the teacher': '/covers/the-teacher.jpg',
   'the boyfriend': '/covers/the-boyfriend.jpg',
 
+  // Holly Jackson (Five Survive + A Good Girl's Guide to Murder Trilogy)
+  'five survive': '/covers/five-survive.jpg',
+  "a good girl's guide to murder": '/covers/a-good-girls-guide-to-murder.jpg',
+  'a good girls guide to murder': '/covers/a-good-girls-guide-to-murder.jpg',
+  'good girls guide to murder': '/covers/a-good-girls-guide-to-murder.jpg',
+  'good girl bad blood': '/covers/good-girl-bad-blood.jpg',
+  'good girl, bad blood': '/covers/good-girl-bad-blood.jpg',
+  'as good as dead': '/covers/as-good-as-dead.jpg',
+
+  // Additional Case Files
+  '99 red balloons': '/covers/99-red-balloons.jpg',
+  'the outsider': '/covers/the-outsider.jpg',
+
   // Non-fiction / Library & Milestone Covers
   '13 reasons why': '/covers/13-reasons-why.jpg',
   'thirteen reasons why': '/covers/13-reasons-why.jpg',
@@ -62,15 +75,19 @@ export const KNOWN_LOCAL_COVERS: Record<string, string> = {
   'gray after dark': '/covers/gray-after-dark.jpg',
   'grey after dark': '/covers/gray-after-dark.jpg',
   'stone blind': '/covers/stone-blind.jpg',
+  'the brain': '/covers/the-brain-david-eagleman.jpg',
+  'the brain the story of you': '/covers/the-brain-david-eagleman.jpg',
+  'the brain: the story of you': '/covers/the-brain-david-eagleman.jpg',
 };
 
 /**
  * Finds a matching local cover path for a book title if available.
- * Uses exact match first, then longest matching key descending to prevent substring collisions.
+ * Uses exact match first, then strict word-boundary match for longer titles to prevent collisions.
  */
 export function getLocalCoverForTitle(title?: string): string | null {
   if (!title) return null;
   const normalized = title.trim().toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ');
+  if (!normalized) return null;
 
   // 1. Exact match check
   for (const [key, path] of Object.entries(KNOWN_LOCAL_COVERS)) {
@@ -80,12 +97,16 @@ export function getLocalCoverForTitle(title?: string): string | null {
     }
   }
 
-  // 2. Longest-key match to prevent "the housemaid" colliding with "the housemaid is watching"
+  // 2. Strict word-boundary longest-key match (only for descriptive titles >= 10 chars)
   const sortedEntries = Object.entries(KNOWN_LOCAL_COVERS).sort((a, b) => b[0].length - a[0].length);
   for (const [key, path] of sortedEntries) {
     const normKey = key.replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ');
-    if (normalized.includes(normKey) || (normKey.length > 8 && normKey.includes(normalized))) {
-      return path;
+    if (normKey.length >= 10) {
+      const paddedTitle = ` ${normalized} `;
+      const paddedKey = ` ${normKey} `;
+      if (paddedTitle.includes(paddedKey)) {
+        return path;
+      }
     }
   }
 
@@ -175,32 +196,30 @@ export function generateDossierCoverSvg(title = 'Case File', author = 'The Midni
 
 /**
  * Returns an immediate reliable URL for a given coverImage input and title.
- * For any known book in the catalog, always prioritizes verified local assets.
+ * Always prioritizes valid user-supplied custom covers (uploaded data URIs, custom URLs, or local paths)
+ * and falls back to verified local catalog assets when empty or broken.
  */
 export function resolveBookCoverUrl(inputUrl?: string | null, title?: string, author?: string, genre?: string): string {
   const localMatch = getLocalCoverForTitle(title);
 
-  // If we have a verified local high-res cover for this book, always prioritize it
-  // over external links, expired search urls, or stale base64 strings
+  // 1. Always respect an explicit valid cover image supplied or uploaded by the user
+  if (inputUrl && typeof inputUrl === 'string' && inputUrl.trim().length > 0) {
+    const trimmed = inputUrl.trim();
+    // Skip known broken search engine proxy URLs
+    if (!trimmed.includes('imgs.search.brave.com')) {
+      if (trimmed.startsWith('covers/')) {
+        return '/' + trimmed;
+      }
+      return trimmed;
+    }
+  }
+
+  // 2. Fallback to verified local high-res cover for known catalog books
   if (localMatch) {
     return localMatch;
   }
 
-  // If no local match was found (e.g. user-created novel):
-  if (inputUrl && typeof inputUrl === 'string' && inputUrl.trim().length > 0) {
-    const trimmed = inputUrl.trim();
-    // Normalize relative paths
-    if (trimmed.startsWith('covers/')) {
-      return '/' + trimmed;
-    }
-    // Avoid returning known broken search engine query URLs
-    if (trimmed.includes('imgs.search.brave.com')) {
-      return generateDossierCoverSvg(title, author, genre);
-    }
-    return trimmed;
-  }
-
-  // Default to synthesized SVG cover
+  // 3. Default to synthesized SVG cover
   return generateDossierCoverSvg(title, author, genre);
 }
 

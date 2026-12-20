@@ -1,10 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Upload, Link as LinkIcon, Image as ImageIcon, Sparkles, X, Check, Camera, RefreshCw } from 'lucide-react';
 
 export const CURATED_THRILLER_COVERS = [
   {
     name: 'The Housemaid (Domestic Mystery)',
-    url: 'https://imgs.search.brave.com/Wy7CV-9Cw3aIMDYtE5525byLLeXxeS29XANx3P6mzHM/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pLnBp/bmltZy5jb20vb3Jp/Z2luYWxzL2E4LzZl/L2I2L2E4NmViNjdk/NzU3ZTU1YjU2NGZk/YzBjYzUzMzk4MmRi/LmpwZw'
+    url: '/covers/the-housemaid.jpg'
   },
   {
     name: 'The Silent Patient (Clinical Noir)',
@@ -112,7 +112,12 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Resize and optimize image file client-side to keep base64 compact and ultra-fast
+  useEffect(() => {
+    setUrlInput(value || '');
+    setUploadError(null);
+  }, [value]);
+
+  // Resize and optimize image file client-side to keep base64 compact for Firestore and ultra-fast
   const processImageFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
       setUploadError('Please select a valid image file (JPG, PNG, WebP, GIF).');
@@ -126,8 +131,8 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     reader.onload = (readerEvent) => {
       const img = new Image();
       img.onload = () => {
-        // Max dimensions to avoid bloating storage
-        const maxDimension = 900;
+        // Keep uploaded covers crisp while avoiding Firestore 1MB document limits
+        const maxDimension = 650;
         let width = img.width;
         let height = img.height;
 
@@ -145,7 +150,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
           onChange(dataUrl);
           setUrlInput(dataUrl);
           setIsProcessing(false);
@@ -335,13 +340,15 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
               </label>
               <div className="flex gap-2">
                 <input
-                  type="url"
+                  type="text"
                   value={urlInput}
                   onChange={(e) => {
-                    setUrlInput(e.target.value);
-                    onChange(e.target.value);
+                    const nextVal = e.target.value;
+                    setUrlInput(nextVal);
+                    setUploadError(null);
+                    onChange(nextVal.trim());
                   }}
-                  placeholder="https://images.unsplash.com/... or https://.../cover.jpg"
+                  placeholder="https://... or /covers/book.jpg"
                   className="flex-1 bg-[#faf9f5] border border-black p-2 text-xs text-[#1a1a1a] focus:outline-none focus:bg-white"
                 />
                 <button
@@ -446,6 +453,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   alt="Dossier cover preview"
                   className="w-full h-full object-cover grayscale-[10%] contrast-[105%]"
                   referrerPolicy="no-referrer"
+                  onLoad={() => setUploadError(null)}
                   onError={() => setUploadError('Image failed to load. Check that the file or URL is valid.')}
                 />
               ) : (

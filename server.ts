@@ -148,6 +148,15 @@ const KNOWN_COVERS_MAP: Record<string, string> = {
   'ward d': '/covers/ward-d.jpg',
   'the teacher': '/covers/the-teacher.jpg',
   'the boyfriend': '/covers/the-boyfriend.jpg',
+  'five survive': '/covers/five-survive.jpg',
+  "a good girl's guide to murder": '/covers/a-good-girls-guide-to-murder.jpg',
+  'a good girls guide to murder': '/covers/a-good-girls-guide-to-murder.jpg',
+  'good girls guide to murder': '/covers/a-good-girls-guide-to-murder.jpg',
+  'good girl bad blood': '/covers/good-girl-bad-blood.jpg',
+  'good girl, bad blood': '/covers/good-girl-bad-blood.jpg',
+  'as good as dead': '/covers/as-good-as-dead.jpg',
+  '99 red balloons': '/covers/99-red-balloons.jpg',
+  'the outsider': '/covers/the-outsider.jpg',
   '13 reasons why': '/covers/13-reasons-why.jpg',
   'thirteen reasons why': '/covers/13-reasons-why.jpg',
   'tuesdays with morrie': '/covers/tuesdays-with-morrie.jpg',
@@ -156,13 +165,26 @@ const KNOWN_COVERS_MAP: Record<string, string> = {
   'gray after dark': '/covers/gray-after-dark.jpg',
   'grey after dark': '/covers/gray-after-dark.jpg',
   'stone blind': '/covers/stone-blind.jpg',
+  'the brain': '/covers/the-brain-david-eagleman.jpg',
+  'the brain the story of you': '/covers/the-brain-david-eagleman.jpg',
+  'the brain: the story of you': '/covers/the-brain-david-eagleman.jpg',
 };
 
 function sanitizeBookCover(title?: string, currentCover?: string): string {
-  if (!title) return currentCover || '';
+  const trimmed = typeof currentCover === 'string' ? currentCover.trim() : '';
+
+  // Always preserve valid user-supplied custom covers (uploaded data URIs, local /covers/*, or valid http(s) URLs)
+  if (trimmed && !trimmed.includes('imgs.search.brave.com')) {
+    if (trimmed.startsWith('covers/')) {
+      return '/' + trimmed;
+    }
+    return trimmed;
+  }
+
+  if (!title) return '';
   const normalized = title.trim().toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ');
 
-  // 1. Exact match
+  // 1. Exact match fallback
   for (const [key, path] of Object.entries(KNOWN_COVERS_MAP)) {
     const normKey = key.replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ');
     if (normalized === normKey) {
@@ -170,20 +192,20 @@ function sanitizeBookCover(title?: string, currentCover?: string): string {
     }
   }
 
-  // 2. Longest-matching key check
+  // 2. Strict word-boundary longest-key fallback
   const sorted = Object.entries(KNOWN_COVERS_MAP).sort((a, b) => b[0].length - a[0].length);
   for (const [key, path] of sorted) {
     const normKey = key.replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ');
-    if (normalized.includes(normKey) || (normKey.length > 8 && normKey.includes(normalized))) {
+    if (normKey.length >= 10 && ` ${normalized} `.includes(` ${normKey} `)) {
       return path;
     }
   }
 
-  if (currentCover && currentCover.includes('imgs.search.brave.com')) {
+  if (trimmed && trimmed.includes('imgs.search.brave.com')) {
     return '/covers/the-housemaid.jpg';
   }
 
-  return currentCover || '';
+  return '';
 }
 
 function loadDatabase(): DatabaseSchema {

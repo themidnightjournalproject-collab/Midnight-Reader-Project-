@@ -643,8 +643,8 @@ export const NonFictionEditorModal: React.FC = () => {
             {/* Standardized Image Uploader (Same as Case Files with Curated Presets) */}
             <div className="pt-2 border-t border-gray-200">
               <ImageUploader
-                currentImage={formData.coverImage || formData.coverUrl || ''}
-                onImageChange={(url) => setFormData((prev) => ({ ...prev, coverImage: url, coverUrl: url }))}
+                value={formData.coverImage || formData.coverUrl || ''}
+                onChange={(url) => setFormData((prev) => ({ ...prev, coverImage: url, coverUrl: url }))}
                 label="Cover Artwork / Forensic Plate"
                 presetCategory="research"
               />

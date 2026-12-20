@@ -1188,11 +1188,13 @@ export const JournalProvider: React.FC<{ children: ReactNode }> = ({ children })
   // Initial fetch from Firestore and server to get persistent records
   useEffect(() => {
     let isMounted = true;
+    let firestoreLoaded = false;
 
-    // Fetch from Firestore
+    // Fetch from Firestore (primary live source of truth)
     getDoc(doc(db, 'journal_state', 'active'))
       .then((snap) => {
         if (snap.exists() && isMounted) {
+          firestoreLoaded = true;
           const data = snap.data();
           if (data.reviews && Array.isArray(data.reviews) && data.reviews.length > 0) setReviews(sanitizeReviewsList(data.reviews));
           if (data.nonFictionBooks && Array.isArray(data.nonFictionBooks) && data.nonFictionBooks.length > 0) setNonFictionBooks(sanitizeNonFictionList(data.nonFictionBooks));
@@ -1237,6 +1239,15 @@ export const JournalProvider: React.FC<{ children: ReactNode }> = ({ children })
       })
       .then((data) => {
         if (!isMounted || !data) return;
+        // Always hydrate GitHub status metadata from the backend server
+        if (data.githubUser) {
+          setGithubUser(data.githubUser);
+        }
+        if (typeof data.isGitHubConfigured === 'boolean') {
+          setIsGitHubConfigured(data.isGitHubConfigured);
+        }
+        // Only fall back to local /api/state content if Firestore has NOT already resolved
+        if (firestoreLoaded) return;
         if (data.reviews && Array.isArray(data.reviews) && data.reviews.length > 0) {
           setReviews(sanitizeReviewsList(data.reviews));
         }
@@ -1291,12 +1302,6 @@ export const JournalProvider: React.FC<{ children: ReactNode }> = ({ children })
         }
         if (data.userTheories) {
           setUserTheories(data.userTheories);
-        }
-        if (data.githubUser) {
-          setGithubUser(data.githubUser);
-        }
-        if (typeof data.isGitHubConfigured === 'boolean') {
-          setIsGitHubConfigured(data.isGitHubConfigured);
         }
       })
       .catch((err) => {
